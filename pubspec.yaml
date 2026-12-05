@@ -2,7 +2,7 @@ name: eggnstone_google_analytics
 copyright: 2020-2026 Mark Eggenstein
 description: A wrapper for Google Analytics. Allows to report via Firebase.
 homepage: https://github.com/eggnstone/eggnstone_google_analytics
-version: 4.4.2
+version: 5.0.0
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

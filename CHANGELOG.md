@@ -1,3 +1,7 @@
+## 5.0.0
+
+* BREAKING: int and double parameter values are now passed to Firebase Analytics as numbers instead of Strings; a GA4 custom dimension or a BigQuery query that reads such a parameter as text may see the change.
+
 ## 4.4.2
 
 * Updated dependencies.

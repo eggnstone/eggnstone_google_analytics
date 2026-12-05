@@ -8,19 +8,19 @@ analyzer:
     # Otherwise cause the import of all_lint_rules to warn because of some rules conflicts.
     # The conflicts are fixed in this file instead, so we can safely ignore the warning.
     included_file_warning: ignore
-  exclude: [
-    'lib/App.widgetbook.dart',
-    'lib/Constants/Generated/*.dart',
-    '**/*.freezed.dart',
-    '**/*.g.dart',
-    '**/*.gr.dart',
-    '**/*.mocks.dart',
-    '**/*.pb.dart',
-    '**/*.pbenum.dart',
-    '**/*.pbjson.dart',
-    '**/*.pbserver.dart',
-    '**/*Injection.config.dart'
-  ]
+  exclude:
+    - lib/App.widgetbook.dart
+    - lib/Constants/Generated/*.dart
+    - "**\/*.freezed.dart"
+    - "**\/*.g.dart"
+    - "**\/*.gr.dart"
+    - "**\/*.mocks.dart"
+    - "**\/*.pb.dart"
+    - "**\/*.pbenum.dart"
+    - "**\/*.pbjson.dart"
+    - "**\/*.pbserver.dart"
+    - "**\/*Injection.config.dart"
+    - build/**
 
 # Explicitly disable only the rules we do not want.
 linter:

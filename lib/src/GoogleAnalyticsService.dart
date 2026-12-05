@@ -114,11 +114,7 @@ class GoogleAnalyticsService extends IGoogleAnalyticsService
                 if (key.length > GoogleAnalyticsService.MAX_PARAM_NAME_LENGTH)
                     key = key.substring(0, GoogleAnalyticsService.MAX_PARAM_NAME_LENGTH);
 
-                String valueString = value is String ? value : value.toString();
-                if (valueString.length > GoogleAnalyticsService.MAX_PARAM_VALUE_LENGTH)
-                    valueString = valueString.substring(0, GoogleAnalyticsService.MAX_PARAM_VALUE_LENGTH);
-
-                safeParams[key] = valueString;
+                safeParams[key] = _toSafeParamValue(value);
             }
         }
 
@@ -281,5 +277,18 @@ class GoogleAnalyticsService extends IGoogleAnalyticsService
 
         if (_isEnabled)
             unawaited(_firebaseAnalytics.setUserProperty(name: key, value: value));
+    }
+
+    /// int and double pass through unchanged, so GA4 can sum them as a custom
+    /// metric; everything else becomes a String capped at MAX_PARAM_VALUE_LENGTH.
+    static Object _toSafeParamValue(Object value)
+    {
+        if (value is int || value is double)
+            return value;
+
+        final String valueString = value is String ? value : value.toString();
+        return valueString.length > GoogleAnalyticsService.MAX_PARAM_VALUE_LENGTH
+            ? valueString.substring(0, GoogleAnalyticsService.MAX_PARAM_VALUE_LENGTH)
+            : valueString;
     }
 }

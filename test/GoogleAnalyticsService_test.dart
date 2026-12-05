@@ -6,6 +6,7 @@ import 'package:eggnstone_google_analytics/src/IFirebaseAnalytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
+import 'package:mockito/mockito.dart';
 
 import 'GoogleAnalyticsService_test.mocks.dart';
 
@@ -22,6 +23,7 @@ void main()
     initLog(enabled: true, isWeb: kIsWeb);
     TestWidgetsFlutterBinding.ensureInitialized();
     testLog();
+    testParamConversion();
 }
 
 void testLog()
@@ -101,6 +103,66 @@ void testLog()
             );
         }
     );
+}
+
+void testParamConversion()
+{
+    group('track parameter conversion', ()
+        {
+            test('int stays int', ()
+                async
+                {
+                    final Map<String, Object> sent = await trackAndCaptureParams(<String, Object>{'Seconds': 42});
+
+                    expect(sent['Seconds'], isA<int>());
+                    expect(sent['Seconds'], 42);
+                }
+            );
+
+            test('double stays double', ()
+                async
+                {
+                    final Map<String, Object> sent = await trackAndCaptureParams(<String, Object>{'Ratio': 1.5});
+
+                    expect(sent['Ratio'], isA<double>());
+                    expect(sent['Ratio'], 1.5);
+                }
+            );
+
+            test('over-long String is capped', ()
+                async
+                {
+                    final Map<String, Object> sent = await trackAndCaptureParams(<String, Object>{'Text': 'x' * 101});
+
+                    expect(sent['Text'], 'x' * GoogleAnalyticsService.MAX_PARAM_VALUE_LENGTH);
+                }
+            );
+
+            test('bool becomes String', ()
+                async
+                {
+                    final Map<String, Object> sent = await trackAndCaptureParams(<String, Object>{'Flag': true});
+
+                    expect(sent['Flag'], isA<String>());
+                    expect(sent['Flag'], 'true');
+                }
+            );
+        }
+    );
+}
+
+Future<Map<String, Object>> trackAndCaptureParams(Map<String, Object> params)
+async
+{
+    final MockIFirebaseAnalytics firebaseAnalytics = MockIFirebaseAnalytics();
+    when(firebaseAnalytics.setAnalyticsCollectionEnabled(any)).thenAnswer((_) async {});
+    when(firebaseAnalytics.logEvent(name: anyNamed('name'), parameters: anyNamed('parameters'))).thenAnswer((_) async {});
+
+    // track is void in IGoogleAnalyticsService but returns a Future here, so it can be awaited.
+    final GoogleAnalyticsService analytics = await GoogleAnalyticsService.createMockable(firebaseAnalytics, true, false) as GoogleAnalyticsService;
+    await analytics.track('Test', params);
+
+    return verify(firebaseAnalytics.logEvent(name: 'Test', parameters: captureAnyNamed('parameters'))).captured.single as Map<String, Object>;
 }
 
 /*
